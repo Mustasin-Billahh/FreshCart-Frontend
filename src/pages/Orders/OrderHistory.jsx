@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import api from "../../services/api";
 
 const OrderHistory = () => {
   const [orders, setOrders] = useState([]);
@@ -10,17 +11,9 @@ const OrderHistory = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:6500/api/orders"
-        );
+        const response = await api.get("/orders");
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Failed to fetch orders");
-        }
-
-        setOrders(data.data || []);
+        setOrders(response.data.data || []);
       } catch (error) {
         console.error("Error fetching orders:", error);
       } finally {

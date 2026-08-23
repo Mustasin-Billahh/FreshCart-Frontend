@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
 import { CartContext } from "../../context/CartContext";
+import api from "../../services/api";
 
 const Checkout = () => {
   const { cart, totalPrice, clearCart } = useContext(CartContext);
@@ -33,42 +34,27 @@ const Checkout = () => {
     setLoading(true);
 
     try {
-      // Order API will be connected here later
-
       const orderData = {
-  customer: formData,
+        customer: formData,
+        items: cart.map((item) => ({
+          productId: item._id,
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity,
+          image: item.image,
+        })),
+        totalPrice,
+      };
 
-  items: cart.map((item) => ({
-    productId: item._id,
-    name: item.name,
-    price: item.price,
-    quantity: item.quantity,
-    image: item.image,
-  })),
+      await api.post("/orders", orderData);
 
-  totalPrice,
-};
+      alert("Order placed successfully!");
 
-const response = await fetch("http://localhost:6500/api/orders", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify(orderData),
-});
-
-const data = await response.json();
-
-if (!response.ok) {
-  throw new Error(data.message || "Failed to place order");
-}
-
-alert("Order placed successfully!");
-
-clearCart();
-navigate("/orders");
+      clearCart();
+      navigate("/orders");
     } catch (error) {
       console.error("Error placing order:", error);
+      alert(error.response?.data?.message || "Failed to place order");
     } finally {
       setLoading(false);
     }

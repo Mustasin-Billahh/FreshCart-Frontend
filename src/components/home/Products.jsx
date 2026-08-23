@@ -1,6 +1,7 @@
 import { useEffect, useState, useContext } from "react";
 import { CartContext } from "../../context/CartContext";
 import { Link } from "react-router";
+import api from "../../services/api";
 
 const Products = () => {
     const [products, setProducts] = useState([]);
@@ -10,28 +11,21 @@ const Products = () => {
     const { addToCart } = useContext(CartContext);
 
 useEffect(() => {
-        fetch("http://localhost:6500/api/products")
-            .then((res) => {
-                if (!res.ok) {
-                    throw new Error("Failed to fetch products");
-                }
-                return res.json();
-            })
-            .then((response) => {
-                // Debugging logs
-                console.log("Full Response:", response);
-                console.log("Products Array:", response.data);
+    api.get("/products")
+        .then((res) => {
+            // Axios already parses the JSON response
+            console.log("Full Response:", res);
+            console.log("Products Array:", res.data.data);
 
-                // Set only the array of products in state
-                setProducts(response.data);
-                setIsLoading(false);
-            })
-            .catch((err) => {
-                console.error("Error fetching products:", err);
-                setError(err.message);
-                setIsLoading(false);
-            });
-    }, []);
+            setProducts(res.data.data);
+            setIsLoading(false);
+        })
+        .catch((err) => {
+            console.error("Error fetching products:", err);
+            setError(err.message);
+            setIsLoading(false);
+        });
+}, []);
 
     return (
         <div className="container mx-auto px-4 py-10">

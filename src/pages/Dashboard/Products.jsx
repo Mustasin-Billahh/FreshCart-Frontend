@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getProducts } from "../../services/productService";
+import api from "../../services/api";
 
 const Products = () => {
   const [products, setProducts] = useState([]);
@@ -65,12 +66,6 @@ const Products = () => {
     e.preventDefault();
 
     try {
-      const url = editingId
-        ? `http://localhost:6500/api/products/${editingId}`
-        : "http://localhost:6500/api/products";
-
-      const method = editingId ? "PUT" : "POST";
-
       const productData = {
         ...formData,
         price: Number(formData.price),
@@ -81,18 +76,10 @@ const Products = () => {
         rating: formData.rating ? Number(formData.rating) : 0,
       };
 
-      const response = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(productData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Something went wrong");
+      if (editingId) {
+        await api.put(`/products/${editingId}`, productData);
+      } else {
+        await api.post("/products", productData);
       }
 
       alert(
@@ -105,7 +92,7 @@ const Products = () => {
       fetchProducts();
     } catch (error) {
       console.error("Product error:", error);
-      alert(error.message);
+      alert(error.response?.data?.message || error.message);
     }
   };
 
@@ -139,25 +126,14 @@ const Products = () => {
     if (!confirmed) return;
 
     try {
-      const response = await fetch(
-        `http://localhost:6500/api/products/${id}`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to delete product");
-      }
+      await api.delete(`/products/${id}`);
 
       alert("Product deleted successfully!");
 
       fetchProducts();
     } catch (error) {
       console.error("Delete error:", error);
-      alert(error.message);
+      alert(error.response?.data?.message || error.message);
     }
   };
 
